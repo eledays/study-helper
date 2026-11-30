@@ -18,6 +18,7 @@ from python_socks import ProxyError
 from .presentation import display_label, task_order_key
 from .groups import ensure_groups, group_tasks, save_group, attach_standard, group_order
 from .catalog import CATALOG, add_subject, ensure_defaults
+from .preferences import notification_time
 from .config import Settings, setup_logging
 from .db import Database
 from .access import access_allowed
@@ -616,10 +617,12 @@ def create_app(settings=None):
             ZoneInfo(timezone)
         except ZoneInfoNotFoundError:
             raise ValueError('Неизвестный часовой пояс')
-        datetime.strptime(evening, '%H:%M')
+        notification_time(evening)
+        weekly_time = notification_time(request.form.get('weekly_time', user.weekly_time))
         if not name or gender not in ('male', 'female', 'neutral'):
             raise ValueError('Проверьте имя и пол')
         user.name, user.gender, user.timezone, user.evening = name, gender, timezone, evening
+        user.weekly_time = weekly_time
         for key in ('reminders', 'wellbeing', 'share_wellbeing'):
             setattr(user, key, key in request.form)
         return back('settings')

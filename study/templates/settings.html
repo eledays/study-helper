@@ -13,6 +13,8 @@
       <label>Обращение<select name="gender">{% for key,label in [('neutral','Без указания пола'),('male','Мужской'),('female','Женский')] %}<option value="{{key}}" {{'selected' if g.user.gender==key}}>{{label}}</option>{% endfor %}</select></label>
       <label>Часовой пояс<input name="timezone" value="{{g.user.timezone}}" required></label>
       <label>Вечерний отчёт<input name="evening" type="time" value="{{g.user.evening}}" required></label>
+      <label>Итоги недели (воскресенье)<input name="weekly_time" type="time" value="{{g.user.weekly_time}}" required></label>
+      <p class="muted">Время уведомлений указано в вашем часовом поясе.</p>
       {% for key,label in [('reminders','Напоминать за 15 минут до занятия'),('wellbeing','Спрашивать о самочувствии и нагрузке'),('share_wellbeing','Показывать самочувствие учителю')] %}<label class="check"><input name="{{key}}" type="checkbox" {{'checked' if g.user[key]}}>{{label}}</label>{% endfor %}
       <button>Сохранить</button>
     </form>

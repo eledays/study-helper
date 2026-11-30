@@ -15,6 +15,7 @@ class User(Base):
     teacher_id: Mapped[int | None] = mapped_column(ForeignKey('users.id'))
     timezone: Mapped[str] = mapped_column(default='Europe/Moscow')
     evening: Mapped[str] = mapped_column(default='21:00')
+    weekly_time: Mapped[str] = mapped_column(default='21:00', server_default='21:00')
     reminders: Mapped[bool] = mapped_column(default=True)
     wellbeing: Mapped[bool] = mapped_column(default=True)
     share_wellbeing: Mapped[bool] = mapped_column(default=True)

@@ -671,8 +671,9 @@ def due_messages(s, user, now, base_url=None):
             yield f'{user.id}:daily:{day}', text, keyboard([
                 [(bot_text('buttons.record_practice'), f'daily:{day}:practice')],
                 [(bot_text('buttons.rest_female' if user.gender == 'female' else 'buttons.rest_male' if user.gender == 'male' else 'buttons.rest_neutral'), f'daily:{day}:rest')]])
-        if day.weekday() == 6:
-            yield f'{user.id}:weekly:{day}', weekly_text(s, user.id, day), weekly_link(day, base_url or Settings().base_url)
+    weekly = datetime.combine(day, datetime.strptime(user.weekly_time, '%H:%M').time(), ZoneInfo(user.timezone))
+    if day.weekday() == 6 and local >= weekly:
+        yield f'{user.id}:weekly:{day}', weekly_text(s, user.id, day), weekly_link(day, base_url or Settings().base_url)
     if user.reminders:
         for slot in slots:
             start = datetime.combine(day, datetime.strptime(slot.start, '%H:%M').time(), ZoneInfo(user.timezone))

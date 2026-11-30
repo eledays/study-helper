@@ -593,6 +593,7 @@ def test_study_suppresses_evening_and_rest_even_with_planned_rest(db):
         user = s.get(User, 1)
         user.timezone = 'Asia/Tokyo'
         user.evening = '01:00'
+        user.weekly_time = '01:00'
         s.add(Slot(student_id=1, day=day, start='01:10', end='02:00',
                    kind='rest', title='Отдых', series='rest'))
         # Yesterday's entry and another student's entry must not suppress today.
