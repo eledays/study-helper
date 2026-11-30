@@ -215,6 +215,16 @@ SQLite backup API либо остановите оба сервиса перед
 может повториться. Неотправленный вечерний опрос догоняется в пределах текущего дня; старые дни
 не рассылаются. Недельный итог отражает записи на момент отправки; обновлённый итог доступен по команде `/weekly`.
 
+В настройках аккаунта переключатель «Уведомления бота» отключает вечерние опросы,
+итоги недели и напоминания о занятиях. Бот продолжает отвечать на команды и ввод результатов.
+По умолчанию уведомления включены, в том числе после миграции существующей базы.
+Выключить или снова включить их по Telegram ID без перезапуска сервисов:
+
+```sh
+docker compose exec web python -m study.manage set-notifications 123456789 off
+docker compose exec web python -m study.manage set-notifications 123456789 on
+```
+
 В настройках аккаунта время «Итоги недели (воскресенье)» задаётся отдельно от вечернего
 опроса, в часовом поясе пользователя. Новым пользователям установлено 21:00; миграция
 сохраняет существующим пользователям прежнее время итогов (значение вечернего опроса).
@@ -285,14 +295,16 @@ docker compose exec web python -m study.manage whitelist disable
 сообщения и кнопки, не присылает напоминания; накопленные ответы для них удаляются
 из очереди при обработке. Отключение режима сохраняет список.
 
-После обновления требуется миграция схемы до версии 4. Остановите сервисы,
+После обновления требуется миграция схемы до версии 5. Остановите сервисы,
 сделайте резервную копию БД и выполните миграцию перед запуском новой версии:
 
 ```sh
+git pull --ff-only
+docker compose build web bot
 docker compose stop web bot
-docker compose run --rm --no-deps web python -m study.manage backup /app/data/before-whitelist.db
+docker compose run --rm --no-deps web python -m study.manage backup /app/data/before-notifications.db
 docker compose run --rm --no-deps web python -m study.manage migrate
-docker compose up -d
+docker compose up -d --force-recreate web bot
 ```
 
 Имя файла резервной копии должно быть новым. Для production используйте те же

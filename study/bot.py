@@ -659,6 +659,8 @@ def weekly_link(day, base_url):
 
 
 def due_messages(s, user, now, base_url=None):
+    if not user.notifications:
+        return
     local = now.astimezone(ZoneInfo(user.timezone))
     day = local.date()
     evening = datetime.combine(day, datetime.strptime(user.evening, '%H:%M').time(), ZoneInfo(user.timezone))
@@ -685,11 +687,14 @@ def due_messages(s, user, now, base_url=None):
 async def deliver_due(bot, db, now, base_url=None):
     # Exactly one bot process. Persist each successful delivery independently.
     with db.session() as s:
-        users = list(s.scalars(select(User).where(User.bot_active.is_(True))))
+        users = list(s.scalars(select(User).where(User.bot_active.is_(True), User.notifications.is_(True))))
         pending = [(user, list(due_messages(s,user,now,base_url))) for user in users if access_allowed(s, user.telegram_id)]
     for user, messages in pending:
         for key, text, markup in messages:
             with db.session() as s:
+                current = s.get(User, user.id)
+                if current is None or not current.bot_active or not current.notifications:
+                    break
                 if not access_allowed(s, user.telegram_id) or s.get(Delivery,key): continue
                 if ':daily:' in key and has_study(s, user.id, date.fromisoformat(key.rsplit(':', 1)[1])): continue
             try:

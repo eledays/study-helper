@@ -623,7 +623,7 @@ def create_app(settings=None):
             raise ValueError('Проверьте имя и пол')
         user.name, user.gender, user.timezone, user.evening = name, gender, timezone, evening
         user.weekly_time = weekly_time
-        for key in ('reminders', 'wellbeing', 'share_wellbeing'):
+        for key in ('notifications', 'reminders', 'wellbeing', 'share_wellbeing'):
             setattr(user, key, key in request.form)
         return back('settings')
 

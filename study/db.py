@@ -22,7 +22,7 @@ class Database:
                     version = conn.execute(text('SELECT version FROM schema_version WHERE id=1')).scalar_one()
             except SQLAlchemyError:
                 raise RuntimeError('База недоступна или схема не инициализирована. Проверьте доступ и выполните python -m study.manage migrate') from None
-            if version != 4:
+            if version != 5:
                 raise RuntimeError('Неподдерживаемая версия схемы. Выполните python -m study.manage migrate')
             return
         # Add the explicit teacher role to existing databases. Migration is additive.
@@ -30,7 +30,7 @@ class Database:
         if inspector.has_table('schema_version'):
             with self.engine.connect() as conn:
                 version = conn.execute(text('SELECT version FROM schema_version WHERE id=1')).scalar_one_or_none()
-                if version not in (None, 1, 2, 3, 4):
+                if version not in (None, 1, 2, 3, 4, 5):
                     raise RuntimeError('База создана другой версией приложения; откат схемы запрещён')
         if inspector.has_table('users') and 'is_teacher' not in {c['name'] for c in inspector.get_columns('users')}:
             with self.engine.begin() as conn:
@@ -39,6 +39,9 @@ class Database:
             with self.engine.begin() as conn:
                 conn.execute(text("ALTER TABLE users ADD COLUMN weekly_time VARCHAR NOT NULL DEFAULT '21:00'"))
                 conn.execute(text('UPDATE users SET weekly_time=evening'))
+        if inspector.has_table('users') and 'notifications' not in {c['name'] for c in inspect(self.engine).get_columns('users')}:
+            with self.engine.begin() as conn:
+                conn.execute(text('ALTER TABLE users ADD COLUMN notifications BOOLEAN NOT NULL DEFAULT TRUE'))
         # Version 1 adopts the existing additive schema without changing IDs or
         # historical scores. Refuse unknown column changes instead of guessing.
         inspector = inspect(self.engine)
@@ -69,5 +72,5 @@ class Database:
         with self.engine.begin() as conn:
             conn.execute(text('CREATE TABLE IF NOT EXISTS schema_version (id INTEGER PRIMARY KEY CHECK (id=1), version INTEGER NOT NULL)'))
             if conn.execute(text('SELECT version FROM schema_version WHERE id=1')).scalar_one_or_none() is None:
-                conn.execute(text('INSERT INTO schema_version (id, version) VALUES (1, 4)'))
-            conn.execute(text('UPDATE schema_version SET version=4 WHERE id=1'))
+                conn.execute(text('INSERT INTO schema_version (id, version) VALUES (1, 5)'))
+            conn.execute(text('UPDATE schema_version SET version=5 WHERE id=1'))

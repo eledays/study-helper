@@ -12,6 +12,8 @@
       <label>Имя<input name="name" value="{{g.user.name}}" maxlength="80" required></label>
       <label>Обращение<select name="gender">{% for key,label in [('neutral','Без указания пола'),('male','Мужской'),('female','Женский')] %}<option value="{{key}}" {{'selected' if g.user.gender==key}}>{{label}}</option>{% endfor %}</select></label>
       <label>Часовой пояс<input name="timezone" value="{{g.user.timezone}}" required></label>
+      <label class="check"><input name="notifications" type="checkbox" {{'checked' if g.user.notifications}}>Уведомления бота</label>
+      <p class="muted">Вечерние опросы, итоги недели и напоминания о занятиях. Ответы на ваши команды приходят и при выключенных уведомлениях.</p>
       <label>Вечерний отчёт<input name="evening" type="time" value="{{g.user.evening}}" required></label>
       <label>Итоги недели (воскресенье)<input name="weekly_time" type="time" value="{{g.user.weekly_time}}" required></label>
       <p class="muted">Время уведомлений указано в вашем часовом поясе.</p>

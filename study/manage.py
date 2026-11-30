@@ -92,6 +92,9 @@ def main():
     command = sub.add_parser('restore', help='Восстановить копию; только при остановленных сервисах')
     command.add_argument('path')
     command.add_argument('--confirm-stopped', action='store_true', required=True)
+    command = sub.add_parser('set-notifications', help='Включить или выключить уведомления бота по Telegram ID')
+    command.add_argument('telegram_id', type=int)
+    command.add_argument('state', choices=('on', 'off'))
     command = sub.add_parser('set-weekly-time', help='Изменить время воскресных итогов по Telegram ID (в часовом поясе пользователя)')
     command.add_argument('telegram_id', type=int)
     command.add_argument('time', type=notification_time)
@@ -142,6 +145,13 @@ def main():
                             s.add(AllowedTelegramUser(telegram_id=telegram_id))
                         elif args.action == 'remove' and row is not None:
                             s.delete(row)
+        elif args.command == 'set-notifications':
+            with db.session.begin() as s:
+                user = s.scalar(select(User).where(User.telegram_id == args.telegram_id))
+                if user is None:
+                    parser.error('Пользователь с таким Telegram ID не найден')
+                user.notifications = args.state == 'on'
+            print(f'Telegram ID {user.telegram_id}: уведомления ' + ('включены' if user.notifications else 'выключены'))
         elif args.command == 'set-weekly-time':
             with db.session.begin() as s:
                 user = s.scalar(select(User).where(User.telegram_id == args.telegram_id))
